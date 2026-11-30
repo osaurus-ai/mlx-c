@@ -30,7 +30,7 @@ int main(void) {
   int code = 0;
   for (int sorted = 0; sorted < 2; ++sorted) {
     if (mlx_gather_qmm(&out, x, w, scales, biases, absent, ids,
-                       true, group, bits, "affine", sorted != 0, stream) ||
+                       true, group, bits, "affine", absent, sorted != 0, stream) ||
         mlx_array_eval(out) || mlx_array_size(out) != 32) {
       code = 1;
       break;
@@ -40,6 +40,39 @@ int main(void) {
       const float expected = i < 16 ? 64.0f : 192.0f;
       if (data[i] != expected) code = 2;
     }
+  }
+  if (!code) {
+    /* Also verify block-scaled FP8 (mode="fp8", group_size=128, bits=8). */
+    float fp8_x[256];
+    uint32_t fp8_w[2 * 16 * 32];
+    float fp8_s[2 * 1 * 1] = {0.5f, 2.0f};
+    for (int i = 0; i < 256; ++i) fp8_x[i] = 1.0f;
+    /* FP8 E4M3 value 1.0 is 0x38; 4 bytes packed into uint32 = 0x38383838. */
+    for (int i = 0; i < 2 * 16 * 32; ++i) fp8_w[i] = 0x38383838u;
+    const int fxs[3] = {2, 1, 128};
+    const int fws[3] = {2, 16, 32};
+    const int fss[3] = {2, 1, 1};
+    mlx_array fx = mlx_array_new_data(fp8_x, fxs, 3, MLX_FLOAT32);
+    mlx_array fw = mlx_array_new_data(fp8_w, fws, 3, MLX_UINT32);
+    mlx_array fs = mlx_array_new_data(fp8_s, fss, 3, MLX_FLOAT32);
+    const mlx_optional_int fgroup = {128, true};
+    const mlx_optional_int fbits = {8, true};
+    for (int sorted = 0; sorted < 2; ++sorted) {
+      if (mlx_gather_qmm(&out, fx, fw, fs, absent, absent, ids,
+                         true, fgroup, fbits, "fp8", absent, sorted != 0, stream) ||
+          mlx_array_eval(out) || mlx_array_size(out) != 32) {
+        code = 3;
+        break;
+      }
+      const float *data = mlx_array_data_float32(out);
+      for (int i = 0; i < 32; ++i) {
+        const float expected = i < 16 ? 64.0f : 256.0f;
+        if (data[i] != expected) code = 4;
+      }
+    }
+    mlx_array_free(fs);
+    mlx_array_free(fw);
+    mlx_array_free(fx);
   }
   mlx_array_free(out);
   mlx_array_free(ids);
