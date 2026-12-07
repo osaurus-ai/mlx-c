@@ -490,9 +490,24 @@ extern "C" int mlx_array_item_bfloat16(bfloat16_t* res, const mlx_array arr) {
 }
 #endif
 
+namespace {
+template <typename T>
+const T* safe_array_data_(const mlx_array arr) {
+  const auto& a = mlx_array_get_(arr);
+  if (a.data_shared_ptr() == nullptr) {
+    mlx_error("[mlx_array_data] array has no realized Data backing");
+    return nullptr;
+  }
+  if (a.buffer().raw_ptr() == nullptr) {
+    return nullptr;
+  }
+  return a.data<T>();
+}
+} // namespace
+
 extern "C" const bool* mlx_array_data_bool(const mlx_array arr) {
   try {
-    return mlx_array_get_(arr).data<bool>();
+    return safe_array_data_<bool>(arr);
   } catch (std::exception& e) {
     mlx_error(e.what());
     return nullptr;
@@ -500,7 +515,7 @@ extern "C" const bool* mlx_array_data_bool(const mlx_array arr) {
 }
 extern "C" const uint8_t* mlx_array_data_uint8(const mlx_array arr) {
   try {
-    return mlx_array_get_(arr).data<uint8_t>();
+    return safe_array_data_<uint8_t>(arr);
   } catch (std::exception& e) {
     mlx_error(e.what());
     return nullptr;
@@ -508,7 +523,7 @@ extern "C" const uint8_t* mlx_array_data_uint8(const mlx_array arr) {
 }
 extern "C" const uint16_t* mlx_array_data_uint16(const mlx_array arr) {
   try {
-    return mlx_array_get_(arr).data<uint16_t>();
+    return safe_array_data_<uint16_t>(arr);
   } catch (std::exception& e) {
     mlx_error(e.what());
     return nullptr;
@@ -516,7 +531,7 @@ extern "C" const uint16_t* mlx_array_data_uint16(const mlx_array arr) {
 }
 extern "C" const uint32_t* mlx_array_data_uint32(const mlx_array arr) {
   try {
-    return mlx_array_get_(arr).data<uint32_t>();
+    return safe_array_data_<uint32_t>(arr);
   } catch (std::exception& e) {
     mlx_error(e.what());
     return nullptr;
@@ -524,7 +539,7 @@ extern "C" const uint32_t* mlx_array_data_uint32(const mlx_array arr) {
 }
 extern "C" const uint64_t* mlx_array_data_uint64(const mlx_array arr) {
   try {
-    return mlx_array_get_(arr).data<uint64_t>();
+    return safe_array_data_<uint64_t>(arr);
   } catch (std::exception& e) {
     mlx_error(e.what());
     return nullptr;
@@ -532,7 +547,7 @@ extern "C" const uint64_t* mlx_array_data_uint64(const mlx_array arr) {
 }
 extern "C" const int8_t* mlx_array_data_int8(const mlx_array arr) {
   try {
-    return mlx_array_get_(arr).data<int8_t>();
+    return safe_array_data_<int8_t>(arr);
   } catch (std::exception& e) {
     mlx_error(e.what());
     return nullptr;
@@ -540,7 +555,7 @@ extern "C" const int8_t* mlx_array_data_int8(const mlx_array arr) {
 }
 extern "C" const int16_t* mlx_array_data_int16(const mlx_array arr) {
   try {
-    return mlx_array_get_(arr).data<int16_t>();
+    return safe_array_data_<int16_t>(arr);
   } catch (std::exception& e) {
     mlx_error(e.what());
     return nullptr;
@@ -548,7 +563,7 @@ extern "C" const int16_t* mlx_array_data_int16(const mlx_array arr) {
 }
 extern "C" const int32_t* mlx_array_data_int32(const mlx_array arr) {
   try {
-    return mlx_array_get_(arr).data<int32_t>();
+    return safe_array_data_<int32_t>(arr);
   } catch (std::exception& e) {
     mlx_error(e.what());
     return nullptr;
@@ -556,7 +571,7 @@ extern "C" const int32_t* mlx_array_data_int32(const mlx_array arr) {
 }
 extern "C" const int64_t* mlx_array_data_int64(const mlx_array arr) {
   try {
-    return mlx_array_get_(arr).data<int64_t>();
+    return safe_array_data_<int64_t>(arr);
   } catch (std::exception& e) {
     mlx_error(e.what());
     return nullptr;
@@ -564,7 +579,7 @@ extern "C" const int64_t* mlx_array_data_int64(const mlx_array arr) {
 }
 extern "C" const float* mlx_array_data_float32(const mlx_array arr) {
   try {
-    return mlx_array_get_(arr).data<float>();
+    return safe_array_data_<float>(arr);
   } catch (std::exception& e) {
     mlx_error(e.what());
     return nullptr;
@@ -572,7 +587,7 @@ extern "C" const float* mlx_array_data_float32(const mlx_array arr) {
 }
 extern "C" const double* mlx_array_data_float64(const mlx_array arr) {
   try {
-    return mlx_array_get_(arr).data<double>();
+    return safe_array_data_<double>(arr);
   } catch (std::exception& e) {
     mlx_error(e.what());
     return nullptr;
@@ -583,7 +598,7 @@ extern "C" const mlx_complex64_t* mlx_array_data_complex64(
   try {
     // std::complex<float> and mlx_complex64_t have the same memory layout
     return reinterpret_cast<const mlx_complex64_t*>(
-        mlx_array_get_(arr).data<std::complex<float>>());
+        safe_array_data_<std::complex<float>>(arr));
   } catch (std::exception& e) {
     mlx_error(e.what());
     return nullptr;
@@ -593,7 +608,7 @@ extern "C" const mlx_complex64_t* mlx_array_data_complex64(
 #ifdef HAS_FLOAT16
 extern "C" const float16_t* mlx_array_data_float16(const mlx_array arr) {
   try {
-    return mlx_array_get_(arr).data<float16_t>();
+    return safe_array_data_<float16_t>(arr);
   } catch (std::exception& e) {
     mlx_error(e.what());
     return nullptr;
@@ -604,7 +619,7 @@ extern "C" const float16_t* mlx_array_data_float16(const mlx_array arr) {
 #ifdef HAS_BFLOAT16
 extern "C" const bfloat16_t* mlx_array_data_bfloat16(const mlx_array arr) {
   try {
-    return mlx_array_get_(arr).data<bfloat16_t>();
+    return safe_array_data_<bfloat16_t>(arr);
   } catch (std::exception& e) {
     mlx_error(e.what());
     return nullptr;
