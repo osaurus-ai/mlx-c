@@ -35,7 +35,7 @@ else()
   FetchContent_Declare(
     mlx
     GIT_REPOSITORY "https://github.com/osaurus-ai/mlx.git"
-    GIT_TAG 683479f53d047571f0ff3f908500af0fd392a766)
+    GIT_TAG db29a05c51c55941325c485a5f2b81c378ec451d)
   FetchContent_MakeAvailable(mlx)
 endif()
 
