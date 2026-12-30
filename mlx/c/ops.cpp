@@ -1734,6 +1734,8 @@ extern "C" int mlx_gather_qqmm(
     bool sorted_indices,
     const mlx_stream s) {
   try {
+            (void)group_size;
+    (void)bits;
     mlx_array_set_(
         *res,
         mlx::core::gather_qqmm(
@@ -1745,11 +1747,8 @@ extern "C" int mlx_gather_qqmm(
                              : std::nullopt),
             (rhs_indices.ctx ? std::make_optional(mlx_array_get_(rhs_indices))
                              : std::nullopt),
-            (group_size.has_value ? std::make_optional<int>(group_size.value)
-                                  : std::nullopt),
-            (bits.has_value ? std::make_optional<int>(bits.value)
-                            : std::nullopt),
             std::string(mode),
+            std::nullopt,
             (global_scale_x.ctx
                  ? std::make_optional(mlx_array_get_(global_scale_x))
                  : std::nullopt),
@@ -2913,6 +2912,8 @@ extern "C" int mlx_qqmm(
     const mlx_array global_scale_w /* may be null */,
     const mlx_stream s) {
   try {
+    (void)group_size;
+    (void)bits;
     mlx_array_set_(
         *res,
         mlx::core::qqmm(
@@ -2920,11 +2921,8 @@ extern "C" int mlx_qqmm(
             mlx_array_get_(w),
             (w_scales.ctx ? std::make_optional(mlx_array_get_(w_scales))
                           : std::nullopt),
-            (group_size.has_value ? std::make_optional<int>(group_size.value)
-                                  : std::nullopt),
-            (bits.has_value ? std::make_optional<int>(bits.value)
-                            : std::nullopt),
             std::string(mode),
+            std::nullopt,
             (global_scale_x.ctx
                  ? std::make_optional(mlx_array_get_(global_scale_x))
                  : std::nullopt),
@@ -2991,6 +2989,7 @@ extern "C" int mlx_quantized_matmul(
             (bits.has_value ? std::make_optional<int>(bits.value)
                             : std::nullopt),
             std::string(mode),
+            std::nullopt,
             mlx_stream_get_(s)));
   } catch (std::exception& e) {
     mlx_error(e.what());
